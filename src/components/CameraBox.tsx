@@ -37,7 +37,7 @@ const CameraBox: React.FC = () => {
 
   return (
     <div
-      className="w-[500px] h-[500px] rounded-2xl shadow-xl mt-8 border border-white/20 flex flex-col overflow-hidden"
+      className="w-[700px] h-[760px] rounded-2xl shadow-xl mt-8 border border-white/20 flex flex-col overflow-hidden"
       style={{
         background: "rgba(255, 255, 255, 0.1)",
         backdropFilter: "blur(15px)",

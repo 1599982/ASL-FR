@@ -47,13 +47,13 @@ function App() {
           fontWeight: 700,
           borderRadius: 25,
           border: "none",
-          background: blur 
-            ? "linear-gradient(135deg, #667eea, #764ba2)" 
+          background: blur
+            ? "linear-gradient(135deg, #667eea, #764ba2)"
             : "linear-gradient(135deg, #2c3e50, #34495e)",
           color: "#fff",
           cursor: "pointer",
-          boxShadow: blur 
-            ? "0 8px 25px rgba(102, 126, 234, 0.4), 0 3px 10px rgba(0,0,0,0.3)" 
+          boxShadow: blur
+            ? "0 8px 25px rgba(102, 126, 234, 0.4), 0 3px 10px rgba(0,0,0,0.3)"
             : "0 8px 25px rgba(44, 62, 80, 0.4), 0 3px 10px rgba(0,0,0,0.3)",
           transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
           transform: "translateY(0)",
@@ -62,14 +62,14 @@ function App() {
         }}
         onMouseEnter={(e) => {
           e.currentTarget.style.transform = "translateY(-2px)";
-          e.currentTarget.style.boxShadow = blur 
-            ? "0 12px 35px rgba(102, 126, 234, 0.5), 0 5px 15px rgba(0,0,0,0.4)" 
+          e.currentTarget.style.boxShadow = blur
+            ? "0 12px 35px rgba(102, 126, 234, 0.5), 0 5px 15px rgba(0,0,0,0.4)"
             : "0 12px 35px rgba(44, 62, 80, 0.5), 0 5px 15px rgba(0,0,0,0.4)";
         }}
         onMouseLeave={(e) => {
           e.currentTarget.style.transform = "translateY(0)";
-          e.currentTarget.style.boxShadow = blur 
-            ? "0 8px 25px rgba(102, 126, 234, 0.4), 0 3px 10px rgba(0,0,0,0.3)" 
+          e.currentTarget.style.boxShadow = blur
+            ? "0 8px 25px rgba(102, 126, 234, 0.4), 0 3px 10px rgba(0,0,0,0.3)"
             : "0 8px 25px rgba(44, 62, 80, 0.4), 0 3px 10px rgba(0,0,0,0.3)";
         }}
       >
@@ -80,7 +80,7 @@ function App() {
         style={{
           position: "relative",
           zIndex: 10,
-          padding: "30px 50px",
+          padding: "30px 25px",
           maxWidth: 1600,
           margin: "0 auto"
         }}
