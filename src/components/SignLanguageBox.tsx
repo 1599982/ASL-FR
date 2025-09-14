@@ -2,7 +2,7 @@ import React, { useState } from "react";
 
 // Función para obtener la imagen de cada letra - usaremos rutas de public
 const getSignImage = (letter: string) => {
-  return `/assets/sign-language/${letter}.PNG`;
+  return `/assets/sign-language/${letter}.png`;
 };
 
 // Mapeo de letras a emojis como fallback
@@ -113,23 +113,23 @@ const SignLanguageBox: React.FC = () => {
               minWidth: "80px"
             }}
           >
-            <div style={{ 
-              width: "60px", 
-              height: "60px", 
-              display: "flex", 
-              alignItems: "center", 
-              justifyContent: "center", 
+            <div style={{
+              width: "60px",
+              height: "60px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
               marginBottom: 4,
               background: "rgba(255, 255, 255, 0.9)",
               borderRadius: "12px",
               padding: "4px"
             }}>
-              <img 
-                src={getSignImage(letter)} 
+              <img
+                src={getSignImage(letter)}
                 alt={`Seña para la letra ${letter}`}
-                style={{ 
-                  width: "50px", 
-                  height: "50px", 
+                style={{
+                  width: "50px",
+                  height: "50px",
                   objectFit: "contain"
                 }}
                 onError={(e) => {
@@ -167,12 +167,12 @@ const SignLanguageBox: React.FC = () => {
               justifyContent: "center",
               border: "2px solid rgba(160, 132, 238, 0.3)"
             }}>
-              <img 
-                src={getSignImage(selectedLetter)} 
+              <img
+                src={getSignImage(selectedLetter)}
                 alt={`Seña para la letra ${selectedLetter}`}
-                style={{ 
-                  width: "40px", 
-                  height: "40px", 
+                style={{
+                  width: "40px",
+                  height: "40px",
                   objectFit: "contain"
                 }}
                 onError={(e) => {
