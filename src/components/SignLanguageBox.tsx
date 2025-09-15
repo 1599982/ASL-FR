@@ -21,7 +21,7 @@ const BACKEND_URL = "http://localhost:5000"; // Ajusta si tu backend corre en ot
 const SignLanguageBox: React.FC = () => {
   const [selectedLetter, setSelectedLetter] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
-  const [highlightedLetters, setHighlightedLetters] = useState<string[]>([]);
+  const [highlightedLetters, setHighlightedLetters] = useState<{ [key: string]: string }>({});
 
   // Polling continuo al backend
   useEffect(() => {
@@ -30,12 +30,15 @@ const SignLanguageBox: React.FC = () => {
         const res = await fetch(`${BACKEND_URL}/prediction`);
         const data = await res.json();
 
-        // ✅ Solo mantenemos las letras detectadas en la última respuesta
-        const letters = (data.hands || []).map((h: any) => h.letter);
-        setHighlightedLetters(letters);
+        // ✅ Guardamos cada letra con su color según mano
+        const highlights: { [key: string]: string } = {};
+        (data.hands || []).forEach((h: any) => {
+          highlights[h.letter] = h.hand === 1 ? "red" : "blue";
+        });
+        setHighlightedLetters(highlights);
       } catch (err) {
         console.error("Error obteniendo predicciones:", err);
-        setHighlightedLetters([]); // si falla, limpiar resaltado
+        setHighlightedLetters({});
       }
     }, 500); // consulta cada 0.5s para más fluidez
 
@@ -119,16 +122,20 @@ const SignLanguageBox: React.FC = () => {
               aspectRatio: "1/1",
               borderRadius: 18,
               border: "none",
-              background: highlightedLetters.includes(letter)
-                ? "rgba(239, 68, 68, 0.5)" // 🔴 se actualiza según backend
+              background: highlightedLetters[letter]
+                ? highlightedLetters[letter] === "red"
+                  ? "rgba(239, 68, 68, 0.5)" // 🔴 mano izquierda
+                  : "rgba(59, 130, 246, 0.5)" // 🔵 mano derecha
                 : selectedLetter === letter
                 ? "rgba(160, 132, 238, 0.3)"
                 : "transparent",
               color: "#fff",
               fontWeight: 600,
               fontSize: 20,
-              boxShadow: highlightedLetters.includes(letter)
-                ? "0 0 12px rgba(239, 68, 68, 0.7)"
+              boxShadow: highlightedLetters[letter]
+                ? highlightedLetters[letter] === "red"
+                  ? "0 0 12px rgba(239, 68, 68, 0.7)"
+                  : "0 0 12px rgba(59, 130, 246, 0.7)"
                 : selectedLetter === letter
                 ? "0 2px 8px rgba(160, 132, 238, 0.4)"
                 : "none",
@@ -169,7 +176,7 @@ const SignLanguageBox: React.FC = () => {
               />
               <span style={{ fontSize: 32, display: 'none' }}>{emojiMap[letter as keyof typeof emojiMap]}</span>
             </div>
-            <span style={{ fontSize: "16px", color: highlightedLetters.includes(letter) ? "#fff" : selectedLetter === letter ? "#fff" : "#333", fontWeight: "bold" }}>{letter}</span>
+            <span style={{ fontSize: "16px", color: highlightedLetters[letter] ? "#fff" : selectedLetter === letter ? "#fff" : "#333", fontWeight: "bold" }}>{letter}</span>
           </button>
         ))}
       </div>
