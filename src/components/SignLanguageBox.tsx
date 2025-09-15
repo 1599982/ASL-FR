@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 // Función para obtener la imagen de cada letra - usaremos rutas de public
 const getSignImage = (letter: string) => {
@@ -16,10 +16,31 @@ const emojiMap = {
 
 const alphabet = Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i));
 
+const BACKEND_URL = "http://localhost:5000"; // Ajusta si tu backend corre en otro host
 
 const SignLanguageBox: React.FC = () => {
   const [selectedLetter, setSelectedLetter] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [highlightedLetters, setHighlightedLetters] = useState<string[]>([]);
+
+  // Polling continuo al backend
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      try {
+        const res = await fetch(`${BACKEND_URL}/prediction`);
+        const data = await res.json();
+
+        // ✅ Solo mantenemos las letras detectadas en la última respuesta
+        const letters = (data.hands || []).map((h: any) => h.letter);
+        setHighlightedLetters(letters);
+      } catch (err) {
+        console.error("Error obteniendo predicciones:", err);
+        setHighlightedLetters([]); // si falla, limpiar resaltado
+      }
+    }, 500); // consulta cada 0.5s para más fluidez
+
+    return () => clearInterval(interval);
+  }, []);
 
   const filteredAlphabet = alphabet.filter((letter) =>
     letter.toLowerCase().includes(searchTerm.toLowerCase())
@@ -98,11 +119,19 @@ const SignLanguageBox: React.FC = () => {
               aspectRatio: "1/1",
               borderRadius: 18,
               border: "none",
-              background: selectedLetter === letter ? "rgba(160, 132, 238, 0.3)" : "transparent",
+              background: highlightedLetters.includes(letter)
+                ? "rgba(239, 68, 68, 0.5)" // 🔴 se actualiza según backend
+                : selectedLetter === letter
+                ? "rgba(160, 132, 238, 0.3)"
+                : "transparent",
               color: "#fff",
               fontWeight: 600,
               fontSize: 20,
-              boxShadow: selectedLetter === letter ? "0 2px 8px rgba(160, 132, 238, 0.4)" : "none",
+              boxShadow: highlightedLetters.includes(letter)
+                ? "0 0 12px rgba(239, 68, 68, 0.7)"
+                : selectedLetter === letter
+                ? "0 2px 8px rgba(160, 132, 238, 0.4)"
+                : "none",
               cursor: "pointer",
               transition: "all 0.2s",
               display: "flex",
@@ -133,7 +162,6 @@ const SignLanguageBox: React.FC = () => {
                   objectFit: "contain"
                 }}
                 onError={(e) => {
-                  // Si falla la imagen, mostrar emoji como fallback
                   e.currentTarget.style.display = 'none';
                   const nextElement = e.currentTarget.nextElementSibling as HTMLElement;
                   if (nextElement) nextElement.style.display = 'block';
@@ -141,7 +169,7 @@ const SignLanguageBox: React.FC = () => {
               />
               <span style={{ fontSize: 32, display: 'none' }}>{emojiMap[letter as keyof typeof emojiMap]}</span>
             </div>
-            <span style={{ fontSize: "16px", color: selectedLetter === letter ? "#fff" : "#333", fontWeight: "bold" }}>{letter}</span>
+            <span style={{ fontSize: "16px", color: highlightedLetters.includes(letter) ? "#fff" : selectedLetter === letter ? "#fff" : "#333", fontWeight: "bold" }}>{letter}</span>
           </button>
         ))}
       </div>
