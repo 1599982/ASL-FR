@@ -16,7 +16,7 @@ const emojiMap = {
 
 const alphabet = Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i));
 
-const BACKEND_URL = "http://localhost:5000"; // Ajusta si tu backend corre en otro host
+const BACKEND_URL = "http://161.132.54.35:5000"; // Ajusta si tu backend corre en otro host
 
 const SignLanguageBox: React.FC = () => {
   const [selectedLetter, setSelectedLetter] = useState<string | null>(null);

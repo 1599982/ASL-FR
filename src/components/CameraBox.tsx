@@ -1,7 +1,7 @@
 import React, { useRef, useEffect, useState } from "react";
 import { Camera, Play, Power, Wifi } from "lucide-react";
 
-const BACKEND_URL = "http://localhost:5000"; // Ajusta si tu backend corre en otro host
+const BACKEND_URL = "http://161.132.54.35:5000"; // Ajusta si tu backend corre en otro host
 
 const CameraBox: React.FC = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
