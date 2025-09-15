@@ -35,6 +35,13 @@ const CameraBox: React.FC = () => {
     return () => clearInterval(interval);
   }, [active]);
 
+  // ✅ Mapea número de mano a texto
+  const getHandName = (hand: number) => {
+    if (hand === 1) return "Derecha";
+    if (hand === 2) return "Izquierda";
+    return `Mano ${hand}`;
+  };
+
   return (
     <div
       className="w-[700px] h-[760px] rounded-2xl shadow-xl mt-8 border border-white/20 flex flex-col overflow-hidden"
@@ -120,7 +127,8 @@ const CameraBox: React.FC = () => {
               {hands.length > 0 ? (
                 hands.map((hand) => (
                   <p key={hand.hand} className="text-white text-lg">
-                    Mano {hand.hand}: <span className="font-bold">{hand.letter}</span>
+                    {getHandName(hand.hand)}:{" "}
+                    <span className="font-bold">{hand.letter}</span>
                   </p>
                 ))
               ) : (
