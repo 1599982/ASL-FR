@@ -1,41 +1,61 @@
-import React, { useState, useEffect } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import { Camera, Play, Power, Wifi } from "lucide-react";
 
 const BACKEND_URL = "http://localhost:5000"; // Ajusta si tu backend corre en otro host
 
 const CameraBox: React.FC = () => {
-  const [active, setActive] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const [hands, setHands] = useState<{ hand: number; letter: string }[]>([]);
+  const [active, setActive] = useState(false);
 
-  // Activa la cámara del backend
-  const handlePlay = () => {
-    setActive(true);
-  };
-
-  // Apaga la cámara
+  const handlePlay = () => setActive(true);
   const handleReset = () => {
     setActive(false);
     setHands([]);
   };
 
-  // Polling de predicciones cuando está activo
   useEffect(() => {
-    let interval: NodeJS.Timeout;
-    if (active) {
-      interval = setInterval(async () => {
-        try {
-          const response = await fetch(`${BACKEND_URL}/prediction`);
-          const data = await response.json();
-          setHands(data.hands || []);
-        } catch (err) {
-          console.error("Error obteniendo predicciones:", err);
-        }
-      }, 1000); // cada 1s
-    }
+    if (!active) return;
+
+    const startCamera = async () => {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      if (videoRef.current) videoRef.current.srcObject = stream;
+      videoRef.current?.play();
+    };
+
+    startCamera();
+  }, [active]);
+
+  useEffect(() => {
+    if (!active) return;
+    let interval = setInterval(async () => {
+      if (!canvasRef.current || !videoRef.current) return;
+      const ctx = canvasRef.current.getContext("2d");
+      if (!ctx) return;
+
+      // Dibujar frame del video en canvas
+      ctx.drawImage(videoRef.current, 0, 0, canvasRef.current.width, canvasRef.current.height);
+
+      // Convertir canvas a base64
+      const frameData = canvasRef.current.toDataURL("image/jpeg");
+
+      // Enviar al backend
+      try {
+        const response = await fetch(`${BACKEND_URL}/process_frame`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ frame: frameData })
+        });
+        const data = await response.json();
+        setHands(data.hands);
+      } catch (err) {
+        console.error("Error enviando frame:", err);
+      }
+    }, 200); // 5 FPS
     return () => clearInterval(interval);
   }, [active]);
 
-  // ✅ Mapea número de mano a texto
   const getHandName = (hand: number) => {
     if (hand === 1) return "Derecha";
     if (hand === 2) return "Izquierda";
@@ -66,7 +86,6 @@ const CameraBox: React.FC = () => {
           <span className="text-white font-semibold text-xl">Cámara</span>
         </div>
         <div className="flex items-center gap-3">
-          {/* Botón play */}
           <button
             onClick={handlePlay}
             className={`w-10 h-10 rounded-full flex items-center justify-center shadow-md transition ${
@@ -77,7 +96,6 @@ const CameraBox: React.FC = () => {
             <Play className="w-5 h-5 text-white" />
           </button>
 
-          {/* Botón reset */}
           <button
             onClick={handleReset}
             className={`w-10 h-10 rounded-full flex items-center justify-center shadow-md transition ${
@@ -101,14 +119,9 @@ const CameraBox: React.FC = () => {
       >
         {active ? (
           <>
-            {/* Stream desde el backend */}
-            <img
-              src={`${BACKEND_URL}/video_feed`}
-              alt="Stream de cámara"
-              className="w-full h-full object-cover"
-            />
+            <video ref={videoRef} width="100%" height="100%" className="object-cover" />
+            <canvas ref={canvasRef} width={640} height={480} style={{ display: "none" }} />
 
-            {/* Indicador de conexión */}
             <div
               className="absolute top-4 left-1/2 -translate-x-1/2 flex items-center gap-2 px-3 py-1 rounded-full"
               style={{
@@ -122,13 +135,11 @@ const CameraBox: React.FC = () => {
               <span className="text-green-400 text-sm">Conectado</span>
             </div>
 
-            {/* Predicciones */}
             <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/60 px-4 py-2 rounded-lg">
               {hands.length > 0 ? (
                 hands.map((hand) => (
                   <p key={hand.hand} className="text-white text-lg">
-                    {getHandName(hand.hand)}:{" "}
-                    <span className="font-bold">{hand.letter}</span>
+                    {getHandName(hand.hand)}: <span className="font-bold">{hand.letter}</span>
                   </p>
                 ))
               ) : (
@@ -149,9 +160,7 @@ const CameraBox: React.FC = () => {
             >
               <Camera className="w-12 h-12" />
             </div>
-            <span className="text-white/80 font-medium text-xl">
-              Cámara inactiva
-            </span>
+            <span className="text-white/80 font-medium text-xl">Cámara inactiva</span>
           </>
         )}
       </div>
